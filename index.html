@@ -43,7 +43,17 @@
   .icon-btn { width: 40px; height: 40px; border-radius: 20px; display: grid; place-items: center; background: var(--surface); }
   .icon-btn svg { width: 22px; height: 22px; }
 
-  main { padding: 0 14px calc(env(safe-area-inset-bottom) + 150px); }
+  main {
+    display: flex; flex-direction: column;
+    min-height: calc(var(--vvh, 100vh) - var(--headH, 64px));
+    padding: 0 14px calc(var(--barH, 80px) + env(safe-area-inset-bottom) + 24px);
+  }
+  /* the list grows upward from just above the add box */
+  #listWrap { flex: 1; display: flex; flex-direction: column; justify-content: flex-end; }
+  body.adding main { padding-bottom: calc(var(--barH, 80px) + var(--kb, 0px) + 14px); }
+  body.adding #cartSec, body.adding #againSec { display: none; }
+  .row.fresh { animation: fresh .9s ease; }
+  @keyframes fresh { 0% { transform: translateY(14px); opacity: 0; } 30% { transform: none; opacity: 1; box-shadow: 0 0 0 3px var(--butter); } 100% { box-shadow: 0 0 0 0 transparent; } }
   h2 {
     font-size: 14px; font-weight: 700; text-transform: uppercase; letter-spacing: 1px;
     color: var(--muted); margin: 26px 6px 10px; display: flex; align-items: center; gap: 8px;
@@ -98,11 +108,12 @@
 
   /* bottom add bar */
   .addbar {
-    position: fixed; left: 0; right: 0; bottom: 0; z-index: 10;
+    position: fixed; left: 0; right: 0; bottom: var(--kb, 0px); z-index: 10;
     padding: 8px 14px calc(env(safe-area-inset-bottom) + 10px);
     background: rgba(24,33,29,.92); -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px);
     border-top: 1px solid var(--line);
   }
+  body.adding .addbar { padding-bottom: 10px; }
   .suggest { display: flex; gap: 6px; overflow-x: auto; padding: 2px 0 8px; scrollbar-width: none; }
   .suggest:empty { display: none; }
   .suggest::-webkit-scrollbar { display: none; }
@@ -165,8 +176,8 @@
   .orow.dragging { position: relative; z-index: 2; background: var(--line); box-shadow: 0 8px 24px rgba(0,0,0,.4); }
 
   .toast {
-    position: fixed; left: 50%; transform: translate(-50%, 20px); opacity: 0; z-index: 30;
-    bottom: calc(env(safe-area-inset-bottom) + 130px);
+    position: fixed; left: 50%; transform: translate(-50%, -20px); opacity: 0; z-index: 30;
+    top: calc(env(safe-area-inset-top) + 64px); box-shadow: 0 6px 20px rgba(0,0,0,.35);
     background: var(--text); color: #1b1b1b; border-radius: 22px; padding: 11px 8px 11px 18px;
     font-weight: 700; font-size: 15px; display: flex; gap: 12px; align-items: center; transition: all .2s; white-space: nowrap;
   }
@@ -239,7 +250,7 @@
   function render() {
     const v = L.listView(state);
     $('#count').textContent = v.toBuy.length ? `${v.toBuy.length} to get` : '';
-    let h = '';
+    let h = '<div id="listWrap">';
     if (!v.toBuy.length) {
       h += v.cart.length
         ? `<div class="empty"><b>All done</b>Everything's in the cart.</div>`
@@ -253,22 +264,54 @@
           <button class="more" data-edit="${it.id}" aria-label="Edit">${SVG.more}</button>
         </div>`).join('') + `</div>`;
     }
+    h += '</div>';
     if (v.cart.length) {
-      h += `<h2>In the cart · ${v.cart.length}<span class="spacer"></span><button id="finishBtn">Done shopping</button></h2>
+      h += `<section id="cartSec"><h2>In the cart · ${v.cart.length}<span class="spacer"></span><button id="finishBtn">Done shopping</button></h2>
         <div class="rows">` + v.cart.map((it) => `
         <div class="row cart" data-untick="${it.id}">
           ${pic(it)}<div class="txt"><div class="name">${esc(it.name)}</div></div>
           <span class="check">${SVG.check}</span>
-        </div>`).join('') + `</div>`;
+        </div>`).join('') + `</div></section>`;
     }
     if (v.again.length) {
       const list = showAllAgain ? v.again : v.again.slice(0, 18);
-      h += `<h2>Add again<span class="spacer"></span>${v.again.length > 18 ? `<button id="allAgainBtn">${showAllAgain ? 'Fewer' : `All ${v.again.length}`}</button>` : ''}</h2>
+      h += `<section id="againSec"><h2>Add again<span class="spacer"></span>${v.again.length > 18 ? `<button id="allAgainBtn">${showAllAgain ? 'Fewer' : `All ${v.again.length}`}</button>` : ''}</h2>
         <div class="tiles">` + list.map((it) => `
-        <button class="tile" data-readd="${it.id}">${pic(it)}<span class="name">${esc(it.name)}</span></button>`).join('') + `</div>`;
+        <button class="tile" data-readd="${it.id}">${pic(it)}<span class="name">${esc(it.name)}</span></button>`).join('') + `</div></section>`;
     }
     $('#main').innerHTML = h;
+    measure();
   }
+
+  // ---------- keep the newest item in view ----------
+  // Fixed bar sits on top of the keyboard; the list sits on top of the bar.
+  const vv = window.visualViewport;
+  function measure() {
+    const r = document.documentElement.style;
+    r.setProperty('--barH', document.querySelector('.addbar').offsetHeight + 'px');
+    r.setProperty('--headH', document.querySelector('header').offsetHeight + 'px');
+    if (vv) {
+      const kb = Math.max(0, Math.round(window.innerHeight - vv.height - vv.offsetTop));
+      r.setProperty('--kb', kb + 'px');
+      r.setProperty('--vvh', vv.height + 'px');
+    }
+  }
+  if (vv) { vv.addEventListener('resize', measure); vv.addEventListener('scroll', measure); }
+  window.addEventListener('resize', measure);
+
+  function reveal(id) {
+    const row = id && document.querySelector(`.row[data-tick="${id}"]`);
+    if (!row) return;
+    row.classList.add('fresh');
+    requestAnimationFrame(() => {
+      const barTop = (vv ? vv.offsetTop + vv.height : window.innerHeight) - document.querySelector('.addbar').offsetHeight;
+      const visTop = (vv ? vv.offsetTop : 0) + document.querySelector('header').offsetHeight;
+      const r = row.getBoundingClientRect();
+      if (r.bottom > barTop - 8) window.scrollBy(0, r.bottom - barTop + 8);
+      else if (r.top < visTop) window.scrollBy(0, r.top - visTop - 8);
+    });
+  }
+  function scrollToBottom() { window.scrollTo(0, document.documentElement.scrollHeight); }
 
   // ---------- toast with undo ----------
   let toastTimer;
@@ -300,7 +343,7 @@
     const un = e.target.closest('[data-untick]');
     if (un) { L.untick(state, un.dataset.untick); save(); render(); return; }
     const re = e.target.closest('[data-readd]');
-    if (re) { const it = state.items[re.dataset.readd]; L.addItem(state, it.name, window.ICON_INDEX); save(); render(); return; }
+    if (re) { const it = state.items[re.dataset.readd]; L.addItem(state, it.name, window.ICON_INDEX); save(); render(); reveal(it.id); return; }
     if (e.target.closest('#finishBtn')) {
       const n = L.listView(state).cart.length;
       const snapshot = JSON.stringify(state);
@@ -317,7 +360,7 @@
     const parts = text.split(/[,;\n]+/).map((s) => s.trim()).filter(Boolean);
     const added = [];
     for (const p of parts) { const it = L.addItem(state, p, window.ICON_INDEX); if (it) added.push(it); }
-    if (added.length) { save(); render(); }
+    if (added.length) { save(); render(); reveal(added[added.length - 1].id); }
     return added;
   }
   $('#addForm').addEventListener('submit', (e) => {
@@ -328,11 +371,14 @@
     renderSuggest();
   });
   input.addEventListener('input', renderSuggest);
+  // While typing: hide cart + "Add again" so the list sits right on the box
+  input.addEventListener('focus', () => { document.body.classList.add('adding'); measure(); setTimeout(() => { measure(); scrollToBottom(); }, 350); });
+  input.addEventListener('blur', () => { setTimeout(() => { if (document.activeElement !== input) { document.body.classList.remove('adding'); measure(); } }, 150); });
 
   function renderSuggest() {
     const q = L.norm(input.value);
     const box = $('#suggest');
-    if (!q) { box.innerHTML = ''; return; }
+    if (!q) { box.innerHTML = ''; measure(); return; }
     const all = Object.values(state.items).filter((it) => !(it.onList && !it.inCart));
     const scored = all.map((it) => {
       const n = L.norm(it.name);
@@ -346,15 +392,15 @@
       h += `<button class="chip create" data-create="1">${pic(preview)}Add “${esc(preview.name)}”</button>`;
     }
     box.innerHTML = h;
+    measure();
   }
   $('#suggest').addEventListener('pointerdown', (e) => e.preventDefault()); // keep the keyboard up
   $('#suggest').addEventListener('click', (e) => {
     const s = e.target.closest('[data-sug]');
     const c = e.target.closest('[data-create]');
-    if (s) L.addItem(state, state.items[s.dataset.sug].name, window.ICON_INDEX);
+    if (s) { const it = L.addItem(state, state.items[s.dataset.sug].name, window.ICON_INDEX); save(); render(); reveal(it.id); }
     else if (c) addFromText(input.value);
     else return;
-    save(); render();
     input.value = ''; renderSuggest(); input.focus();
   });
 
