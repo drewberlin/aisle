@@ -310,8 +310,14 @@
     background: var(--surface); color: var(--text); border-radius: var(--r-sheet) var(--r-sheet) 0 0;
     padding: 10px 18px calc(env(safe-area-inset-bottom) + 18px);
     transform: translateY(100%); transition: transform .25s ease;
+    overscroll-behavior: contain; -webkit-overflow-scrolling: touch;
   }
   .sheet.show { transform: none; }
+  .sheet.dragging { transition: none; }
+  .sheet .grab { margin-top: -10px !important; padding: 10px 0; height: 25px !important; background-clip: content-box !important; }
+  .scrim { touch-action: none; }
+  /* page behind a sheet stays put */
+  body.locked { position: fixed; left: 0; right: 0; overflow: hidden; }
   .sheet .grab { width: 40px; height: 5px; border-radius: 3px; background: var(--line); margin: 0 auto 14px; }
   .sheet h3 { margin: 0 0 14px; font-size: 22px; font-family: var(--font-head); }
   .sheet label { display: block; font-size: 13px; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: .8px; margin: 14px 0 6px; }
@@ -703,20 +709,76 @@
   });
 
   // ---------- sheets ----------
+  let lockY = 0, sheetOpen = false;
+  function lockPage() {
+    lockY = window.scrollY;
+    document.body.style.top = `-${lockY}px`;
+    document.body.classList.add('locked');
+  }
+  function unlockPage() {
+    document.body.classList.remove('locked');
+    document.body.style.top = '';
+    window.scrollTo(0, lockY);
+  }
   function openSheet(html, onMount) {
     hideToast();
     const sh = $('#sheet'), sc = $('#scrim');
     sh.innerHTML = `<div class="grab"></div>` + html;
+    sh.scrollTop = 0;
+    if (!sheetOpen) lockPage();
+    sheetOpen = true;
     sh.hidden = false; sc.hidden = false;
-    requestAnimationFrame(() => { sh.classList.add('show'); sc.classList.add('show'); });
+    requestAnimationFrame(() => { sh.style.transform = ''; sh.classList.add('show'); sc.classList.add('show'); });
     onMount && onMount(sh);
   }
   function closeSheet() {
+    if (!sheetOpen) return;
+    sheetOpen = false;
     const sh = $('#sheet'), sc = $('#scrim');
-    sh.classList.remove('show'); sc.classList.remove('show');
-    setTimeout(() => { sh.hidden = true; sc.hidden = true; sh.innerHTML = ''; render(); }, 250);
+    sh.classList.remove('show', 'dragging'); sh.style.transform = ''; sc.classList.remove('show'); sc.style.opacity = '';
+    setTimeout(() => { sh.hidden = true; sc.hidden = true; sh.innerHTML = ''; unlockPage(); render(); }, 250);
   }
   $('#scrim').addEventListener('click', closeSheet);
+  $('#scrim').addEventListener('touchmove', (e) => e.preventDefault(), { passive: false });
+
+  // Swipe a sheet down to close it (from the handle anywhere, or from the content once it's scrolled to the top)
+  (() => {
+    const sh = $('#sheet'), sc = $('#scrim');
+    let g = null;
+    sh.addEventListener('touchstart', (e) => {
+      if (e.touches.length !== 1) return;
+      const t = e.target;
+      if (t.closest('.handle') || t.closest('input')) return;          // dragging order rows / typing
+      const inner = t.closest('.iconpick');                              // inner scrolling grid
+      const onGrab = !!t.closest('.grab') || t === sh.querySelector('h3');
+      g = { y0: e.touches[0].clientY, t0: Date.now(), dy: 0, onGrab, inner, active: false };
+    }, { passive: true });
+    sh.addEventListener('touchmove', (e) => {
+      if (!g) return;
+      const dy = e.touches[0].clientY - g.y0;
+      if (!g.active) {
+        const atTop = sh.scrollTop <= 0 && (!g.inner || g.inner.scrollTop <= 0);
+        if (dy > 6 && (g.onGrab || atTop)) { g.active = true; sh.classList.add('dragging'); }
+        else if (Math.abs(dy) > 6) { g = null; return; }               // normal scrolling
+        else return;
+      }
+      e.preventDefault();
+      g.dy = Math.max(0, dy - 6);
+      sh.style.transform = `translateY(${g.dy}px)`;
+      sc.style.opacity = String(Math.max(0, 1 - g.dy / 400));
+    }, { passive: false });
+    const end = () => {
+      if (!g) return;
+      const { active, dy, t0 } = g; g = null;
+      if (!active) return;
+      sh.classList.remove('dragging');
+      const fast = dy / Math.max(1, Date.now() - t0) > 0.5;
+      if (dy > 110 || (fast && dy > 30)) closeSheet();
+      else { sh.style.transform = ''; sc.style.opacity = ''; }
+    };
+    sh.addEventListener('touchend', end);
+    sh.addEventListener('touchcancel', end);
+  })();
 
   function iconGrid(selected, filter) {
     const f = L.norm(filter || '');
