@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-look="market">
 <head>
 <meta charset="utf-8">
 <title>Aisle</title>
@@ -12,163 +12,340 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="icon" href="icon-192.png">
+<script>try { document.documentElement.dataset.look = JSON.parse(localStorage.getItem('aisle.ui')).look || 'market'; } catch (e) {}</script>
 <style>
-  :root {
-    --bg: #18211d;
-    --surface: #222d28;
-    --line: #2f3c36;
-    --text: #f4efe4;
-    --muted: #93a199;
-    --item: #df7a5e;
-    --item-press: #c8664c;
-    --again: #5c9a8b;
-    --again-press: #4d8577;
-    --butter: #f2cc8f;
-    --font: ui-rounded, "SF Pro Rounded", system-ui, -apple-system, "Segoe UI", sans-serif;
+  /* ---------- fonts (bundled, so the app works offline) ---------- */
+  @font-face { font-family: "Nunito"; src: url(fonts/nunito.woff2) format("woff2"); font-weight: 200 1000; font-display: swap; }
+  @font-face { font-family: "Inter"; src: url(fonts/inter.woff2) format("woff2"); font-weight: 100 900; font-display: swap; }
+  @font-face { font-family: "Space Grotesk"; src: url(fonts/space-grotesk.woff2) format("woff2"); font-weight: 300 700; font-display: swap; }
+  @font-face { font-family: "Fredoka"; src: url(fonts/fredoka.woff2) format("woff2"); font-weight: 300 700; font-display: swap; }
+  @font-face { font-family: "Plex Mono"; src: url(fonts/plex-mono-500.woff2) format("woff2"); font-weight: 500; font-display: swap; }
+  @font-face { font-family: "Plex Mono"; src: url(fonts/plex-mono-600.woff2) format("woff2"); font-weight: 600; font-display: swap; }
+  @font-face { font-family: "Plex Mono"; src: url(fonts/plex-mono-700.woff2) format("woff2"); font-weight: 700 900; font-display: swap; }
+
+  /* ---------- looks ---------- */
+  :root, [data-look="market"] {
+    --bg: #18211d; --text: #f4efe4; --muted: #a3b0a8; --surface: #222d28; --line: #2f3c36;
+    --item: #df7a5e; --item-press: #c8664c; --item-text: #fff;
+    --again: #5c9a8b; --again-press: #4d8577; --again-text: #fff;
+    --accent: #f2cc8f; --accent-text: #1b1b1b; --ok: #5c9a8b;
+    --input-bg: #f4efe4; --input-text: #1b1b1b;
+    --focus-bg: #df7a5e; --focus-text: #fff; --got-bg: #f2cc8f; --got-text: #1b1b1b;
+    --toast-bg: #f4efe4; --toast-text: #1b1b1b; --toast-action: #b5452a;
+    --status: transparent; --rail: #df7a5e;
+    --font: "Nunito", ui-rounded, system-ui, sans-serif; --font-head: var(--font);
+    --r-row: 18px; --r-pill: 25px; --r-sheet: 22px; --head-weight: 900;
   }
+  [data-look="receipt"] {
+    --bg: #e9e5dc; --text: #1c1c1a; --muted: #625d53; --surface: #fbfaf6; --line: #cfc9bc;
+    --item: transparent; --item-press: #efece4; --item-text: #1c1c1a;
+    --again: #fbfaf6; --again-press: #efece4; --again-text: #1c1c1a;
+    --accent: #1c1c1a; --accent-text: #fbfaf6; --ok: #1c1c1a;
+    --input-bg: #fbfaf6; --input-text: #1c1c1a;
+    --focus-bg: #fbfaf6; --focus-text: #1c1c1a; --got-bg: #1c1c1a; --got-text: #fbfaf6;
+    --toast-bg: #1c1c1a; --toast-text: #fbfaf6; --toast-action: #ff9a6b;
+    --status: #1c1c1a; --rail: #1c1c1a;
+    --font: "Plex Mono", ui-monospace, monospace; --font-head: var(--font);
+    --r-row: 0; --r-pill: 0; --r-sheet: 0; --head-weight: 700;
+  }
+  [data-look="route"] {
+    --bg: #f7f6f2; --text: #1c1c1a; --muted: #67645d; --surface: #fff; --line: #e3e0d7;
+    --item: transparent; --item-press: #efede7; --item-text: #1c1c1a;
+    --again: #fff; --again-press: #efede7; --again-text: #1c1c1a;
+    --accent: #1c1c1a; --accent-text: #fff; --ok: #9b988f;
+    --input-bg: #fff; --input-text: #1c1c1a;
+    --focus-bg: #fff; --focus-text: #1c1c1a; --got-bg: #e4572e; --got-text: #fff;
+    --toast-bg: #1c1c1a; --toast-text: #fff; --toast-action: #ff9a6b;
+    --status: #1c1c1a; --rail: #e4572e;
+    --font: "Inter", system-ui, sans-serif; --font-head: "Space Grotesk", "Inter", sans-serif;
+    --r-row: 14px; --r-pill: 14px; --r-sheet: 20px; --head-weight: 700;
+  }
+  [data-look="tiles"] {
+    --bg: #fff8ef; --text: #2b2622; --muted: #73685c; --surface: #f6ecdf; --line: #eadcc8;
+    --item: #d1495b; --item-press: #b83f50; --item-text: #fff;
+    --again: #f1e6d6; --again-press: #e7d8c3; --again-text: #2b2622;
+    --accent: #d1495b; --accent-text: #fff; --ok: #2a9d8f;
+    --input-bg: #f1e6d6; --input-text: #2b2622;
+    --focus-bg: #3d5a80; --focus-text: #fff; --got-bg: #fff8ef; --got-text: #2b2622;
+    --toast-bg: #2b2622; --toast-text: #fff8ef; --toast-action: #ffb38a;
+    --status: #2b2622; --rail: #d1495b;
+    --font: "Fredoka", ui-rounded, system-ui, sans-serif; --font-head: var(--font);
+    --r-row: 22px; --r-pill: 27px; --r-sheet: 26px; --head-weight: 700;
+  }
+
+  /* ---------- base ---------- */
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
   html, body { margin: 0; background: var(--bg); color: var(--text); font-family: var(--font); }
   body { min-height: 100vh; overscroll-behavior-y: none; -webkit-user-select: none; user-select: none; }
+  body::before { content: ""; position: fixed; z-index: 40; top: 0; left: 0; right: 0; height: env(safe-area-inset-top); background: var(--status); }
   button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; }
   input { font: inherit; font-size: 17px; }
+  svg [stroke-width] { stroke-width: 3; }
 
   header {
     position: sticky; top: 0; z-index: 5;
-    padding: calc(env(safe-area-inset-top) + 10px) 18px 10px;
-    background: linear-gradient(var(--bg) 75%, transparent);
-    display: flex; align-items: center; gap: 12px;
+    padding: calc(env(safe-area-inset-top) + 10px) 16px 10px;
+    background: linear-gradient(var(--bg) 78%, transparent);
+    display: flex; align-items: center; gap: 8px;
   }
-  header h1 { margin: 0; font-size: 30px; font-weight: 800; letter-spacing: -0.5px; flex: 1; }
-  header .count { color: var(--muted); font-size: 15px; font-weight: 600; }
-  .icon-btn { width: 40px; height: 40px; border-radius: 20px; display: grid; place-items: center; background: var(--surface); }
+  header h1 { margin: 0; font-family: var(--font-head); font-size: 30px; font-weight: var(--head-weight); letter-spacing: -0.5px; flex: 1; }
+  [data-look="receipt"] header h1 { letter-spacing: 5px; font-size: 24px; }
+  [data-look="receipt"] body.shopping header h1 { letter-spacing: 1px; font-size: 20px; }
+  header .count { color: var(--muted); font-size: 15px; font-weight: 600; white-space: nowrap; }
+  [data-look="receipt"] header .count { font-size: 13px; }
+  [data-look="receipt"] .bchip { border-radius: 0; }
+  .icon-btn { width: 44px; height: 44px; border-radius: 22px; display: grid; place-items: center; background: var(--surface); flex: none; }
+  [data-look="receipt"] .icon-btn { border-radius: 0; border: 2px solid var(--text); background: none; }
+  [data-look="route"] .icon-btn { border: 1px solid var(--line); }
   .icon-btn svg { width: 22px; height: 22px; }
+  .shop-btn { height: 44px; padding: 0 14px 0 10px; border-radius: 22px; background: var(--accent); color: var(--accent-text); display: flex; align-items: center; gap: 6px; font-weight: 700; font-size: 15px; flex: none; }
+  .shop-btn svg { width: 20px; height: 20px; }
+  [data-look="receipt"] .shop-btn { border-radius: 0; letter-spacing: 1px; }
+
+  .progress { margin: 0 16px 8px; height: 6px; border-radius: 3px; background: var(--surface); overflow: hidden; }
+  .progress i { display: block; height: 100%; background: var(--accent); border-radius: 3px; transition: width .3s; }
+  [data-look="tiles"] .progress i { background: var(--ok); }
 
   main {
     display: flex; flex-direction: column;
     min-height: calc(var(--vvh, 100vh) - var(--headH, 64px));
     padding: 0 14px calc(var(--barH, 80px) + env(safe-area-inset-bottom) + 24px);
   }
-  /* the list grows upward from just above the add box */
   #listWrap { flex: 1; display: flex; flex-direction: column; justify-content: flex-end; }
   body.adding main { padding-bottom: calc(var(--barH, 80px) + var(--kb, 0px) + 14px); }
   body.adding #cartSec, body.adding #againSec { display: none; }
-  .row.fresh { animation: fresh .9s ease; }
-  @keyframes fresh { 0% { transform: translateY(14px); opacity: 0; } 30% { transform: none; opacity: 1; box-shadow: 0 0 0 3px var(--butter); } 100% { box-shadow: 0 0 0 0 transparent; } }
-  h2 {
-    font-size: 14px; font-weight: 700; text-transform: uppercase; letter-spacing: 1px;
-    color: var(--muted); margin: 26px 6px 10px; display: flex; align-items: center; gap: 8px;
-  }
-  h2 .spacer { flex: 1; }
-  h2 button { text-transform: none; letter-spacing: 0; font-size: 14px; color: var(--butter); font-weight: 700; padding: 4px 2px; }
 
-  /* list rows */
+  h2.sec {
+    font-size: 13px; font-weight: 800; text-transform: uppercase; letter-spacing: 1px;
+    color: var(--muted); margin: 24px 6px 10px; display: flex; align-items: center; gap: 8px;
+  }
+  h2.sec .spacer { flex: 1; }
+  h2.sec button { text-transform: none; letter-spacing: 0; font-size: 14px; color: var(--text); font-weight: 800; padding: 10px 4px; text-decoration: underline; text-underline-offset: 3px; }
+  [data-look="market"] h2.sec button { color: var(--accent); text-decoration: none; }
+
+  .pic { display: grid; place-items: center; flex: none; }
+  .letter { font-family: var(--font-head); font-weight: 800; line-height: 1; }
+
+  /* ---------- list rows (market + receipt) ---------- */
   .rows { display: flex; flex-direction: column; gap: 6px; }
   .row {
     display: flex; align-items: center; gap: 14px; min-height: 68px;
-    background: var(--item); border-radius: 16px; padding: 8px 8px 8px 10px;
-    position: relative; overflow: hidden; transition: transform .25s ease, opacity .25s ease, background .1s;
+    background: var(--item); color: var(--item-text); border-radius: var(--r-row); padding: 8px 8px 8px 10px;
+    position: relative; transition: transform .25s ease, opacity .25s ease, background .1s;
   }
   .row:active { background: var(--item-press); }
-  .row .pic { width: 52px; height: 52px; flex: none; display: grid; place-items: center; color: #fff; }
-  .row .pic svg { width: 52px; height: 52px; }
-  svg [stroke-width] { stroke-width: 3; }
-  .chip svg [stroke-width], .orow svg [stroke-width] { stroke-width: 3.6; }
-  .letter { font-size: 34px; font-weight: 800; line-height: 1; color: #fff; }
+  .row .pic, .row .pic svg { width: 52px; height: 52px; }
+  .row .letter { font-size: 34px; }
   .row .txt { flex: 1; min-width: 0; }
-  .row .name { font-size: 19px; font-weight: 700; color: #fff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .row .note { font-size: 14px; color: rgba(255,255,255,.8); margin-top: 1px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .row .new { font-size: 11px; font-weight: 800; letter-spacing: .5px; text-transform: uppercase; background: rgba(0,0,0,.18); color: #fff; padding: 3px 7px; border-radius: 8px; }
-  .row .more { width: 40px; height: 40px; border-radius: 20px; display: grid; place-items: center; background: rgba(255,255,255,.18); flex: none; }
-  .row .more svg { width: 20px; height: 20px; color: #fff; }
+  .row .name { font-size: 19px; font-weight: 800; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .row .note { font-size: 14px; opacity: .8; margin-top: 1px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .new { font-size: 11px; font-weight: 800; letter-spacing: .5px; text-transform: uppercase; background: rgba(0,0,0,.18); padding: 3px 7px; border-radius: 8px; flex: none; }
+  .more { width: 40px; height: 40px; border-radius: 20px; display: grid; place-items: center; background: rgba(255,255,255,.18); flex: none; }
+  .more svg { width: 20px; height: 20px; }
+  .row .box, .row .stop { display: none; }
   .row.ticking { transform: translateX(30%); opacity: 0; }
-  .row.ticking::after {
-    content: ""; position: absolute; inset: 0; background: rgba(255,255,255,.15);
+
+  .row.cart { background: var(--surface); color: var(--muted); min-height: 54px; }
+  .row.cart .pic, .row.cart .pic svg { width: 38px; height: 38px; opacity: .55; }
+  .row.cart .letter { font-size: 24px; }
+  .row.cart .name { text-decoration: line-through; font-size: 17px; font-weight: 600; }
+  .check { width: 26px; height: 26px; border-radius: 13px; background: var(--ok); display: grid; place-items: center; margin-right: 6px; flex: none; }
+  .check svg { width: 16px; height: 16px; color: #fff; }
+
+  /* receipt: one paper slip */
+  [data-look="receipt"] .rows {
+    gap: 0; background: var(--surface); padding: 6px 16px; box-shadow: 0 1px 0 #d6d1c5, 0 10px 30px rgba(60,50,30,.12);
   }
+  [data-look="receipt"] .row { border-bottom: 1px dotted var(--line); min-height: 58px; padding: 6px 0; gap: 12px; }
+  [data-look="receipt"] .row:last-child { border-bottom: 0; }
+  [data-look="receipt"] .row .pic, [data-look="receipt"] .row .pic svg { width: 34px; height: 34px; }
+  [data-look="receipt"] .row .letter { font-size: 22px; }
+  [data-look="receipt"] .row .name { font-size: 16px; font-weight: 600; text-transform: uppercase; letter-spacing: .5px; }
+  [data-look="receipt"] .row .box { display: block; width: 22px; height: 22px; border: 2px solid var(--text); flex: none; }
+  [data-look="receipt"] .row .stop { display: block; font-size: 13px; color: var(--muted); }
+  [data-look="receipt"] .more { background: none; border-radius: 0; width: 36px; }
+  [data-look="receipt"] .new { background: none; border: 1px solid var(--text); border-radius: 0; }
+  [data-look="receipt"] .row.cart { background: none; min-height: 44px; }
+  [data-look="receipt"] .row.cart .pic { display: none; }
+  [data-look="receipt"] .row.cart .box { background: var(--text); display: grid; place-items: center; }
+  [data-look="receipt"] .row.cart .check { display: none; }
+  [data-look="receipt"] .row.cart .name { font-size: 14px; }
+  [data-look="receipt"] h2.sec { border-top: 2px dashed #b9b3a6; padding-top: 14px; margin-top: 18px; }
+  [data-look="receipt"] .row .box svg { width: 14px; height: 14px; color: var(--surface); }
 
-  .row.cart { background: var(--surface); min-height: 54px; }
-  .row.cart .pic, .row.cart .pic svg { width: 38px; height: 38px; color: var(--muted); }
-  .row.cart .letter { font-size: 24px; color: var(--muted); }
-  .row.cart .name { color: var(--muted); text-decoration: line-through; font-size: 17px; font-weight: 600; }
-  .row.cart .check { width: 26px; height: 26px; border-radius: 13px; background: var(--again); display: grid; place-items: center; margin-right: 6px; }
-  .row.cart .check svg { width: 16px; height: 16px; color: #fff; }
+  /* ---------- route ---------- */
+  .route { display: flex; flex-direction: column; padding: 0 4px; }
+  .stn { display: flex; align-items: center; gap: 14px; min-height: 68px; position: relative; color: var(--text); transition: opacity .25s; }
+  .stn .rail { width: 48px; align-self: stretch; position: relative; flex: none; display: grid; place-items: center; }
+  .stn .rail::before { content: ""; position: absolute; left: 21px; width: 6px; top: 0; bottom: 0; background: var(--rail); }
+  .stn .ring { position: relative; width: 48px; height: 48px; border-radius: 24px; background: #fff; border: 4px solid var(--rail); display: grid; place-items: center; }
+  .stn .ring .pic, .stn .ring svg { width: 30px; height: 30px; }
+  .stn .ring .letter { font-size: 20px; }
+  .stn .txt { flex: 1; min-width: 0; }
+  .stn .name { font-size: 19px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .stn .note { font-size: 14px; color: var(--muted); }
+  .stn .stop { font: 600 13px var(--font-head); color: var(--muted); }
+  .stn .more { background: none; }
+  .stn.passed { min-height: 46px; color: var(--muted); }
+  .stn.passed .rail::before { background: #c9c6bd; }
+  .stn.passed .dot { position: relative; width: 24px; height: 24px; border-radius: 12px; background: #b5b2a9; display: grid; place-items: center; }
+  .stn.passed .dot svg { width: 14px; height: 14px; color: #fff; }
+  .stn.passed .name { font-size: 16px; font-weight: 500; text-decoration: line-through; }
+  .stn.ticking { opacity: .25; }
+  .term { display: flex; align-items: center; gap: 14px; min-height: 34px; }
+  .term .rail { width: 48px; align-self: stretch; position: relative; flex: none; }
+  .term .rail::before { content: ""; position: absolute; left: 21px; width: 6px; top: 50%; bottom: 0; background: #c9c6bd; }
+  .term.end .rail::before { top: 0; bottom: 50%; background: var(--rail); }
+  .term .rail::after { content: ""; position: absolute; left: 14px; top: calc(50% - 7px); width: 20px; height: 14px; border-radius: 3px; background: #c9c6bd; }
+  .term.end .rail::after { background: var(--rail); }
+  .term span { font: 600 12px var(--font-head); letter-spacing: 1.5px; text-transform: uppercase; color: var(--muted); flex: 1; }
+  .term button { font-size: 14px; font-weight: 700; text-decoration: underline; text-underline-offset: 3px; padding: 10px 4px; }
+  .here { display: flex; align-items: center; gap: 14px; min-height: 34px; }
+  .here .rail { width: 48px; align-self: stretch; position: relative; flex: none; }
+  .here .rail::before { content: ""; position: absolute; left: 21px; width: 6px; top: 0; height: 50%; background: #c9c6bd; }
+  .here .rail::after { content: ""; position: absolute; left: 21px; width: 6px; top: 50%; bottom: 0; background: var(--rail); }
+  .here i { position: absolute; z-index: 1; left: 16px; top: calc(50% - 8px); width: 16px; height: 16px; border-radius: 8px; background: var(--text); box-shadow: 0 0 0 4px var(--bg); }
+  .here span { font: 700 12px var(--font-head); letter-spacing: 1.5px; text-transform: uppercase; color: #c2410c; }
 
-  .empty { text-align: center; color: var(--muted); padding: 38px 20px 8px; font-size: 16px; line-height: 1.5; }
-  .empty b { color: var(--text); display: block; font-size: 20px; margin-bottom: 4px; }
+  /* ---------- tiles ---------- */
+  .tgrid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+  .ttile {
+    aspect-ratio: 1; border-radius: var(--r-row); color: #fff; position: relative;
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; padding: 8px 6px;
+    transition: transform .25s, opacity .25s;
+  }
+  .ttile:active { filter: brightness(.92); }
+  .ttile .pic, .ttile .pic svg { width: 54px; height: 54px; }
+  .ttile .letter { font-size: 36px; }
+  .ttile .name { font-size: 15px; font-weight: 600; line-height: 1.1; text-align: center; max-width: 100%; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow-wrap: anywhere; }
+  .ttile .n { position: absolute; top: 8px; left: 11px; font-size: 13px; font-weight: 700; opacity: .8; }
+  .ttile .more { position: absolute; top: 2px; right: 2px; width: 36px; height: 36px; background: none; }
+  .ttile .more svg { width: 18px; height: 18px; }
+  .ttile .new { position: absolute; bottom: 6px; right: 6px; font-size: 9px; }
+  .ttile.ticking { transform: scale(.6); opacity: 0; }
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; }
+  .bchip { height: 44px; border: 2px solid var(--line); border-radius: 22px; padding: 0 16px 0 8px; display: flex; align-items: center; gap: 8px; font-weight: 600; font-size: 15px; color: var(--muted); }
+  .bchip .check { width: 26px; height: 26px; margin: 0; }
+  .bchip span.t { text-decoration: line-through; }
 
-  /* add-again tiles */
+  /* ---------- add again ---------- */
   .tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(98px, 1fr)); gap: 6px; }
   .tile {
-    aspect-ratio: 1; border-radius: 16px; background: var(--again); color: #fff;
+    aspect-ratio: 1; border-radius: var(--r-row); background: var(--again); color: var(--again-text);
     display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; padding: 6px;
   }
+  [data-look="receipt"] .tile, [data-look="route"] .tile { border: 1px solid var(--line); }
+  [data-look="receipt"] .tile { aspect-ratio: auto; min-height: 84px; }
   .tile:active { background: var(--again-press); }
-  .tile .pic svg { width: 50px; height: 50px; }
-  .tile .letter { font-size: 32px; }
-  .tile .name { font-size: 13px; font-weight: 700; text-align: center; overflow-wrap: anywhere; hyphens: auto; line-height: 1.15; max-width: 100%; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+  .tile .pic, .tile .pic svg { width: 48px; height: 48px; }
+  .tile .letter { font-size: 30px; }
+  .tile .name { font-size: 13px; font-weight: 700; text-align: center; line-height: 1.15; max-width: 100%; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow-wrap: anywhere; }
+  [data-look="receipt"] .tile .name { text-transform: uppercase; font-size: 11px; }
 
-  /* bottom add bar */
+  .empty { text-align: center; color: var(--muted); padding: 38px 20px 8px; font-size: 16px; line-height: 1.5; }
+  .empty b { color: var(--text); display: block; font-size: 20px; margin-bottom: 4px; font-family: var(--font-head); }
+
+  /* ---------- shopping mode (focus) ---------- */
+  .focus {
+    background: var(--focus-bg); color: var(--focus-text); border-radius: calc(var(--r-row) + 10px);
+    padding: 18px 18px 16px; display: flex; flex-direction: column; align-items: center; transition: transform .25s, opacity .25s;
+  }
+  [data-look="receipt"] .focus { box-shadow: 0 1px 0 #d6d1c5, 0 10px 30px rgba(60,50,30,.12); }
+  [data-look="route"] .focus { border: 4px solid var(--rail); }
+  .focus.ticking { transform: translateY(-30px); opacity: 0; }
+  .focus .lbl { align-self: flex-start; font-size: 12px; font-weight: 800; letter-spacing: 2px; text-transform: uppercase; opacity: .85; }
+  .focus .pic, .focus .pic svg { width: 116px; height: 116px; }
+  .focus .letter { font-size: 80px; }
+  .focus h2 { margin: 4px 0 0; font-family: var(--font-head); font-size: 36px; font-weight: 800; letter-spacing: -0.5px; text-align: center; line-height: 1.1; overflow-wrap: anywhere; }
+  [data-look="receipt"] .focus h2 { text-transform: uppercase; font-size: 28px; letter-spacing: 1px; }
+  .focus .fnote { font-size: 16px; opacity: .85; margin-top: 4px; }
+  .focus .got { margin-top: 16px; width: 100%; height: 62px; border-radius: 31px; background: var(--got-bg); color: var(--got-text); font-size: 20px; font-weight: 800; display: flex; align-items: center; justify-content: center; gap: 10px; }
+  [data-look="receipt"] .focus .got { border-radius: 0; letter-spacing: 2px; }
+  .focus .got svg { width: 24px; height: 24px; }
+  .focus .skip { margin-top: 6px; padding: 10px 12px; font-size: 15px; font-weight: 700; opacity: .85; text-decoration: underline; text-underline-offset: 3px; }
+  .then-h { font-size: 12px; font-weight: 800; letter-spacing: 2px; text-transform: uppercase; color: var(--muted); margin: 18px 8px 4px; }
+  .then { display: flex; align-items: center; gap: 14px; min-height: 52px; padding: 0 8px; border-bottom: 1px solid var(--line); color: var(--text); }
+  .then .pic, .then .pic svg { width: 32px; height: 32px; }
+  .then .pic { opacity: .7; }
+  .then .letter { font-size: 20px; }
+  .then .name { flex: 1; font-size: 17px; font-weight: 600; }
+  [data-look="receipt"] .then .name { text-transform: uppercase; font-size: 15px; }
+  .then .tag { font-size: 12px; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: 1px; }
+
+  /* ---------- add bar ---------- */
   .addbar {
     position: fixed; left: 0; right: 0; bottom: var(--kb, 0px); z-index: 10;
     padding: 8px 14px calc(env(safe-area-inset-bottom) + 10px);
-    background: rgba(24,33,29,.92); -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px);
-    border-top: 1px solid var(--line);
+    background: var(--bg); border-top: 1px solid var(--line);
   }
+  [data-look="tiles"] .addbar { border-top: 0; }
   body.adding .addbar { padding-bottom: 10px; }
   .suggest { display: flex; gap: 6px; overflow-x: auto; padding: 2px 0 8px; scrollbar-width: none; }
   .suggest:empty { display: none; }
   .suggest::-webkit-scrollbar { display: none; }
   .chip {
-    flex: none; display: flex; align-items: center; gap: 6px; height: 40px; padding: 0 14px 0 8px;
-    border-radius: 20px; background: var(--surface); border: 1px solid var(--line); font-weight: 700; font-size: 15px;
+    flex: none; display: flex; align-items: center; gap: 6px; height: 42px; padding: 0 14px 0 8px;
+    border-radius: 21px; background: var(--surface); border: 1px solid var(--line); font-weight: 700; font-size: 15px; color: var(--text);
   }
-  .chip .pic svg { width: 28px; height: 28px; }
-  .chip .letter { font-size: 18px; width: 28px; text-align: center; color: var(--text); }
-  .chip.create { border-style: dashed; color: var(--butter); }
+  [data-look="receipt"] .chip { border-radius: 0; }
+  .chip .pic, .chip .pic svg { width: 28px; height: 28px; }
+  .chip .letter { font-size: 18px; width: 28px; text-align: center; }
+  .chip.create { border-style: dashed; }
   .inputrow { display: flex; gap: 8px; }
   .inputrow input {
-    flex: 1; height: 50px; border-radius: 25px; border: 0; padding: 0 20px;
-    background: var(--text); color: #1b1b1b; outline: none; -webkit-user-select: text; user-select: text;
+    flex: 1; height: 52px; border-radius: var(--r-pill); border: 0; padding: 0 20px;
+    background: var(--input-bg); color: var(--input-text); outline: none; -webkit-user-select: text; user-select: text;
   }
-  .inputrow input::placeholder { color: #8a8a8a; }
-  .addbtn { width: 50px; height: 50px; border-radius: 25px; background: var(--butter); color: #1b1b1b; display: grid; place-items: center; flex: none; }
+  [data-look="receipt"] .inputrow input { border: 2px solid var(--text); letter-spacing: .5px; }
+  [data-look="route"] .inputrow input { border: 1px solid var(--line); }
+  .inputrow input::placeholder { color: var(--muted); opacity: .9; }
+  .addbtn { width: 52px; height: 52px; border-radius: var(--r-pill); background: var(--accent); color: var(--accent-text); display: grid; place-items: center; flex: none; }
   .addbtn svg { width: 26px; height: 26px; }
 
-  /* sheets */
+  /* ---------- sheets ---------- */
   .scrim { position: fixed; inset: 0; background: rgba(0,0,0,.5); z-index: 20; opacity: 0; transition: opacity .2s; }
   .scrim.show { opacity: 1; }
   .sheet {
     position: fixed; left: 0; right: 0; bottom: 0; z-index: 21; max-height: 88vh; overflow-y: auto;
-    background: var(--surface); border-radius: 22px 22px 0 0;
+    background: var(--surface); color: var(--text); border-radius: var(--r-sheet) var(--r-sheet) 0 0;
     padding: 10px 18px calc(env(safe-area-inset-bottom) + 18px);
     transform: translateY(100%); transition: transform .25s ease;
   }
   .sheet.show { transform: none; }
   .sheet .grab { width: 40px; height: 5px; border-radius: 3px; background: var(--line); margin: 0 auto 14px; }
-  .sheet h3 { margin: 0 0 14px; font-size: 22px; }
+  .sheet h3 { margin: 0 0 14px; font-size: 22px; font-family: var(--font-head); }
   .sheet label { display: block; font-size: 13px; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: .8px; margin: 14px 0 6px; }
   .sheet input[type=text] {
-    width: 100%; height: 46px; border-radius: 12px; border: 1px solid var(--line); background: var(--bg);
+    width: 100%; height: 46px; border-radius: min(12px, var(--r-pill)); border: 1px solid var(--line); background: var(--bg);
     color: var(--text); padding: 0 14px; outline: none; -webkit-user-select: text; user-select: text;
   }
   .iconpick { display: grid; grid-template-columns: repeat(auto-fill, minmax(52px, 1fr)); gap: 6px; max-height: 236px; overflow-y: auto; margin-top: 8px; }
-  .iconpick button { aspect-ratio: 1; border-radius: 12px; background: var(--bg); display: grid; place-items: center; color: var(--text); }
-  .iconpick button.on { background: var(--item); color: #fff; }
+  .iconpick button { aspect-ratio: 1; border-radius: min(12px, var(--r-pill)); background: var(--bg); display: grid; place-items: center; color: var(--text); }
+  .iconpick button.on { background: var(--accent); color: var(--accent-text); }
   .iconpick svg { width: 40px; height: 40px; }
-  .iconpick .letter { font-size: 24px; color: inherit; }
+  .iconpick .letter { font-size: 22px; }
   .btns { display: flex; flex-direction: column; gap: 8px; margin-top: 20px; }
-  .btn { height: 50px; border-radius: 14px; background: var(--bg); font-weight: 700; font-size: 17px; }
-  .btn.primary { background: var(--butter); color: #1b1b1b; }
-  .btn.danger { color: #ff8f7a; }
-  .menu .btn { text-align: left; padding: 0 16px; display: flex; align-items: center; gap: 12px; }
+  .btn { min-height: 50px; border-radius: min(14px, var(--r-pill)); background: var(--bg); font-weight: 700; font-size: 17px; }
+  .btn.primary { background: var(--accent); color: var(--accent-text); }
+  .btn.danger { color: #c0392b; }
+  [data-look="market"] .btn.danger { color: #ff8f7a; }
+  .menu .btn { text-align: left; padding: 0 16px; }
   .small { color: var(--muted); font-size: 13px; line-height: 1.5; margin-top: 16px; }
   .small a { color: var(--muted); }
 
-  /* order editor */
+  .looks { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+  .lookbtn { border-radius: 14px; padding: 10px; text-align: left; border: 3px solid transparent; display: flex; flex-direction: column; gap: 8px; }
+  .lookbtn.on { border-color: var(--accent); }
+  .lookbtn .sw { display: flex; gap: 4px; }
+  .lookbtn .sw i { width: 22px; height: 22px; border-radius: 6px; }
+  .lookbtn b { font-size: 16px; }
+  .lookbtn small { font-size: 12px; opacity: .8; line-height: 1.3; }
+
   .orderlist { display: flex; flex-direction: column; gap: 4px; margin-top: 6px; }
-  .orow { display: flex; align-items: center; gap: 10px; background: var(--bg); border-radius: 12px; padding: 6px 6px 6px 10px; min-height: 50px; }
+  .orow { display: flex; align-items: center; gap: 10px; background: var(--bg); border-radius: min(12px, var(--r-pill)); padding: 6px 6px 6px 10px; min-height: 50px; }
   .orow .n { width: 22px; color: var(--muted); font-size: 13px; font-weight: 700; text-align: right; }
-  .orow .pic svg { width: 32px; height: 32px; }
-  .orow .letter { font-size: 20px; color: var(--text); width: 32px; text-align: center; }
+  .orow .pic, .orow .pic svg { width: 32px; height: 32px; }
+  .orow .letter { font-size: 20px; }
   .orow .name { flex: 1; font-weight: 600; }
   .orow .handle { width: 44px; height: 40px; display: grid; place-items: center; color: var(--muted); touch-action: none; }
   .orow .handle svg { width: 22px; height: 22px; }
@@ -176,30 +353,34 @@
   .orow.dragging { position: relative; z-index: 2; background: var(--line); box-shadow: 0 8px 24px rgba(0,0,0,.4); }
 
   .toast {
-    position: fixed; left: 50%; transform: translate(-50%, -20px); opacity: 0; z-index: 30;
+    position: fixed; left: 50%; transform: translate(-50%, -20px); opacity: 0; z-index: 30; pointer-events: none;
     top: calc(env(safe-area-inset-top) + 64px); box-shadow: 0 6px 20px rgba(0,0,0,.35);
-    background: var(--text); color: #1b1b1b; border-radius: 22px; padding: 11px 8px 11px 18px;
+    background: var(--toast-bg); color: var(--toast-text); border-radius: 22px; padding: 11px 8px 11px 18px;
     font-weight: 700; font-size: 15px; display: flex; gap: 12px; align-items: center; transition: all .2s; white-space: nowrap;
   }
-  .toast.show { opacity: 1; transform: translate(-50%, 0); }
-  .toast button { color: #b5452a; font-weight: 800; padding: 4px 10px; }
+  .toast.show { opacity: 1; transform: translate(-50%, 0); pointer-events: auto; }
+  .toast button { color: var(--toast-action); font-weight: 800; padding: 4px 10px; }
+  .row.fresh, .ttile.fresh, .stn.fresh { animation: fresh .9s ease; }
+  @keyframes fresh { 0% { transform: translateY(14px); opacity: 0; } 30% { transform: none; opacity: 1; box-shadow: 0 0 0 3px var(--accent); } 100% { box-shadow: 0 0 0 0 transparent; } }
 </style>
 </head>
 <body>
 <header>
-  <h1>Aisle</h1>
+  <h1 id="title">Aisle</h1>
   <span class="count" id="count"></span>
+  <button class="shop-btn" id="shopBtn"></button>
   <button class="icon-btn" id="menuBtn" aria-label="Menu">
     <svg viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg>
   </button>
 </header>
+<div id="progress"></div>
 
 <main id="main"></main>
 
 <div class="addbar">
   <div class="suggest" id="suggest"></div>
   <form class="inputrow" id="addForm" autocomplete="off">
-    <input id="addInput" type="text" placeholder="I need …" enterkeyhint="done" autocapitalize="sentences" autocorrect="on" spellcheck="false">
+    <input id="addInput" type="text" placeholder="I need …" enterkeyhint="done" autocapitalize="sentences" autocorrect="on" spellcheck="false" aria-label="Add an item">
     <button class="addbtn" type="submit" aria-label="Add">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
     </button>
@@ -216,7 +397,7 @@
 <script>
 (() => {
   const L = window.ListLogic;
-  const KEY = 'aisle.v1';
+  const KEY = 'aisle.v1', UIKEY = 'aisle.ui';
   const $ = (s) => document.querySelector(s);
   const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
@@ -225,57 +406,97 @@
     check: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>',
     handle: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M5 8h14M5 12h14M5 16h14"/></svg>',
     x: '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>',
+    cart: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 4h2.5l2.2 10.5h10.6L20.5 7H7"/><circle cx="9.5" cy="19" r="1.5"/><circle cx="17" cy="19" r="1.5"/></svg>',
   };
+
+  const LOOKS = {
+    market: { name: 'Market', desc: 'Dark green, warm rows', sw: ['#df7a5e', '#5c9a8b', '#f2cc8f'], theme: '#18211d', card: '#18211d', ink: '#f4efe4', font: 'Nunito' },
+    receipt: { name: 'Receipt', desc: 'Paper slip, tick boxes', sw: ['#1c1c1a', '#cfc9bc', '#e9e5dc'], theme: '#1c1c1a', card: '#fbfaf6', ink: '#1c1c1a', font: '"Plex Mono"' },
+    route: { name: 'Route', desc: 'Your shop as a metro line', sw: ['#e4572e', '#1c1c1a', '#c9c6bd'], theme: '#1c1c1a', card: '#f7f6f2', ink: '#1c1c1a', font: '"Space Grotesk"' },
+    tiles: { name: 'Tiles', desc: 'Bright grid, big targets', sw: ['#d1495b', '#00798c', '#3d5a80'], theme: '#2b2622', card: '#fff8ef', ink: '#2b2622', font: 'Fredoka' },
+  };
+  const TILE_COLORS = ['#c2571a', '#8e5572', '#d1495b', '#00798c', '#3d5a80', '#5b7d3a'];
+  const tileColor = (id) => TILE_COLORS[[...id].reduce((a, c) => a + c.charCodeAt(0), 0) % TILE_COLORS.length];
 
   // ---------- storage ----------
   let state;
   try { state = JSON.parse(localStorage.getItem(KEY)) || L.emptyState(); } catch (e) { state = L.emptyState(); }
   const save = () => { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {} };
+  let ui = { look: 'market', shopping: false, skipped: [] };
+  try { ui = Object.assign(ui, JSON.parse(localStorage.getItem(UIKEY)) || {}); } catch (e) {}
+  if (!LOOKS[ui.look]) ui.look = 'market';
+  const saveUI = () => { try { localStorage.setItem(UIKEY, JSON.stringify(ui)); } catch (e) {} };
   try { navigator.storage && navigator.storage.persist && navigator.storage.persist(); } catch (e) {}
 
+  function applyLook() {
+    document.documentElement.dataset.look = ui.look;
+    $('meta[name=theme-color]').setAttribute('content', LOOKS[ui.look].theme);
+  }
+
+  function endTrip() {
+    L.finishTrip(state); save();
+    ui.shopping = false; ui.skipped = []; saveUI();
+  }
   // Coming back hours later: the last trip is over, clear the cart.
   function checkTripTimeout() {
-    if (state.trip.last && Date.now() - state.trip.lastAt > L.TRIP_GAP_MS) { L.finishTrip(state); save(); }
+    if (state.trip.last && Date.now() - state.trip.lastAt > L.TRIP_GAP_MS) endTrip();
   }
 
   // ---------- rendering ----------
-  function pic(it, cls = 'pic') {
+  function pic(it) {
     const icon = it.icon && window.ICONS[it.icon];
     return icon
-      ? `<span class="${cls}"><svg viewBox="4 4 64 64">${icon.svg}</svg></span>`
-      : `<span class="${cls}"><span class="letter">${esc((it.name || '?').charAt(0).toUpperCase())}</span></span>`;
+      ? `<span class="pic"><svg viewBox="4 4 64 64" aria-hidden="true">${icon.svg}</svg></span>`
+      : `<span class="pic"><span class="letter">${esc((it.name || '?').charAt(0).toUpperCase())}</span></span>`;
   }
+  const noteHtml = (it, cls = 'note') => it.note ? `<div class="${cls}">${esc(it.note)}</div>` : '';
+  const newTag = (it) => !it.count ? '<span class="new">new</span>' : '';
+  const moreBtn = (it) => `<button class="more" data-edit="${it.id}" aria-label="Edit ${esc(it.name)}">${SVG.more}</button>`;
+  const pad2 = (n) => String(n).padStart(2, '0');
 
   let showAllAgain = false;
   function render() {
     const v = L.listView(state);
-    $('#count').textContent = v.toBuy.length ? `${v.toBuy.length} to get` : '';
+    const total = v.toBuy.length + v.cart.length;
+    const shopping = ui.shopping;
+
+    $('#title').textContent = shopping ? 'Shopping' : 'Aisle';
+    document.body.classList.toggle('shopping', shopping);
+    $('#count').textContent = shopping ? (total ? `${v.cart.length} of ${total}` : '') : (v.toBuy.length ? `${v.toBuy.length} to get` : '');
+    $('#shopBtn').innerHTML = shopping ? `${SVG.x}<span>Stop</span>` : `${SVG.cart}<span>Shop</span>`;
+    $('#shopBtn').setAttribute('aria-label', shopping ? 'Leave shopping mode' : 'Start shopping mode');
+    $('#progress').innerHTML = (shopping || v.cart.length) && total && ui.look !== 'route'
+      ? `<div class="progress" role="progressbar" aria-valuenow="${v.cart.length}" aria-valuemax="${total}"><i style="width:${Math.round(100 * v.cart.length / total)}%"></i></div>` : '';
+
     let h = '<div id="listWrap">';
-    if (!v.toBuy.length) {
+    if (shopping) h += renderShopping(v);
+    else if (!v.toBuy.length && !(ui.look === 'route' && v.cart.length)) {
       h += v.cart.length
         ? `<div class="empty"><b>All done</b>Everything's in the cart.</div>`
         : `<div class="empty"><b>Nothing on the list</b>Type below, or tap something you've bought before.</div>`;
-    } else {
-      h += `<div class="rows">` + v.toBuy.map((it) => `
-        <div class="row" data-tick="${it.id}">
-          ${pic(it)}
-          <div class="txt"><div class="name">${esc(it.name)}</div>${it.note ? `<div class="note">${esc(it.note)}</div>` : ''}</div>
-          ${!it.count ? '<span class="new">new</span>' : ''}
-          <button class="more" data-edit="${it.id}" aria-label="Edit">${SVG.more}</button>
-        </div>`).join('') + `</div>`;
-    }
+    } else if (ui.look === 'route') h += renderRoute(v);
+    else if (ui.look === 'tiles') h += renderTiles(v);
+    else h += renderRows(v);
     h += '</div>';
-    if (v.cart.length) {
-      h += `<section id="cartSec"><h2>In the cart · ${v.cart.length}<span class="spacer"></span><button id="finishBtn">Done shopping</button></h2>
-        <div class="rows">` + v.cart.map((it) => `
-        <div class="row cart" data-untick="${it.id}">
-          ${pic(it)}<div class="txt"><div class="name">${esc(it.name)}</div></div>
-          <span class="check">${SVG.check}</span>
-        </div>`).join('') + `</div></section>`;
+
+    // cart
+    if (v.cart.length && ui.look !== 'route') {
+      h += `<section id="cartSec"><h2 class="sec">In the cart · ${v.cart.length}<span class="spacer"></span><button data-finish="1">Done shopping</button></h2>`;
+      if (shopping || ui.look === 'tiles') {
+        h += `<div class="chips">` + v.cart.map((it) => `<button class="bchip" data-untick="${it.id}"><span class="check">${SVG.check}</span><span class="t">${esc(it.name)}</span></button>`).join('') + `</div>`;
+      } else {
+        h += `<div class="rows">` + v.cart.map((it) => `
+          <div class="row cart" data-untick="${it.id}" role="button" tabindex="0">
+            <span class="box">${SVG.check}</span>${pic(it)}<div class="txt"><div class="name">${esc(it.name)}</div></div>
+            <span class="check">${SVG.check}</span>
+          </div>`).join('') + `</div>`;
+      }
+      h += `</section>`;
     }
-    if (v.again.length) {
+    // add again
+    if (v.again.length && !shopping) {
       const list = showAllAgain ? v.again : v.again.slice(0, 18);
-      h += `<section id="againSec"><h2>Add again<span class="spacer"></span>${v.again.length > 18 ? `<button id="allAgainBtn">${showAllAgain ? 'Fewer' : `All ${v.again.length}`}</button>` : ''}</h2>
+      h += `<section id="againSec"><h2 class="sec">Add again<span class="spacer"></span>${v.again.length > 18 ? `<button data-allagain="1">${showAllAgain ? 'Fewer' : `All ${v.again.length}`}</button>` : ''}</h2>
         <div class="tiles">` + list.map((it) => `
         <button class="tile" data-readd="${it.id}">${pic(it)}<span class="name">${esc(it.name)}</span></button>`).join('') + `</div></section>`;
     }
@@ -283,13 +504,78 @@
     measure();
   }
 
+  function renderRows(v) {
+    const off = v.cart.length;
+    return `<div class="rows">` + v.toBuy.map((it, i) => `
+      <div class="row" data-tick="${it.id}" role="button" tabindex="0">
+        <span class="box"></span>
+        ${pic(it)}
+        <div class="txt"><div class="name">${esc(it.name)}</div>${noteHtml(it)}</div>
+        <span class="stop">${pad2(off + i + 1)}</span>
+        ${newTag(it)}
+        ${moreBtn(it)}
+      </div>`).join('') + `</div>`;
+  }
+
+  function renderTiles(v) {
+    return `<div class="tgrid">` + v.toBuy.map((it, i) => `
+      <div class="ttile" data-tick="${it.id}" role="button" tabindex="0" style="background:${tileColor(it.id)}">
+        <span class="n">${v.cart.length + i + 1}</span>
+        ${pic(it)}
+        <span class="name">${esc(it.name)}</span>
+        ${newTag(it)}
+        ${moreBtn(it)}
+      </div>`).join('') + `</div>`;
+  }
+
+  function renderRoute(v) {
+    let h = `<div class="route"><div class="term"><span class="rail"></span><span>Entrance</span></div>`;
+    h += v.cart.map((it) => `
+      <div class="stn passed" data-untick="${it.id}" role="button" tabindex="0">
+        <span class="rail"><span class="dot">${SVG.check}</span></span>
+        <div class="txt"><div class="name">${esc(it.name)}</div></div>
+      </div>`).join('');
+    if (v.cart.length && v.toBuy.length) h += `<div class="here"><span class="rail"><i></i></span><span>You are here</span></div>`;
+    h += v.toBuy.map((it, i) => `
+      <div class="stn" data-tick="${it.id}" role="button" tabindex="0">
+        <span class="rail"><span class="ring">${pic(it)}</span></span>
+        <div class="txt"><div class="name">${esc(it.name)}</div>${noteHtml(it)}</div>
+        ${newTag(it)}
+        <span class="stop">${v.cart.length + i + 1}</span>
+        ${moreBtn(it)}
+      </div>`).join('');
+    h += `<div class="term end"><span class="rail"></span><span>Checkout</span>${v.cart.length ? '<button data-finish="1">Done shopping</button>' : ''}</div></div>`;
+    return h;
+  }
+
+  function renderShopping(v) {
+    const skipped = new Set(ui.skipped);
+    const queue = v.toBuy.filter((x) => !skipped.has(x.id)).concat(v.toBuy.filter((x) => skipped.has(x.id)));
+    if (!queue.length) {
+      return `<div class="focus"><span class="lbl">Shopping</span><h2>${v.cart.length ? 'All done' : 'Nothing on the list'}</h2>
+        ${v.cart.length ? `<button class="got" data-finish="1">${SVG.check}Done shopping</button>` : ''}</div>`;
+    }
+    const next = queue[0];
+    let h = `<div class="focus">
+      <span class="lbl">${skipped.has(next.id) ? 'Back to' : 'Next'}</span>
+      ${pic(next)}
+      <h2>${esc(next.name)}</h2>${noteHtml(next, 'fnote')}
+      <button class="got" data-tick="${next.id}">${SVG.check}Got it</button>
+      ${queue.length > 1 ? `<button class="skip" data-skip="${next.id}">Not here – skip</button>` : ''}
+    </div>`;
+    if (queue.length > 1) {
+      h += `<div class="then-h">Then</div>` + queue.slice(1).map((it) => `
+        <div class="then" data-tick="${it.id}" role="button" tabindex="0">${pic(it)}<span class="name">${esc(it.name)}</span>${skipped.has(it.id) ? '<span class="tag">skipped</span>' : ''}</div>`).join('');
+    }
+    return h;
+  }
+
   // ---------- keep the newest item in view ----------
-  // Fixed bar sits on top of the keyboard; the list sits on top of the bar.
   const vv = window.visualViewport;
   function measure() {
     const r = document.documentElement.style;
-    r.setProperty('--barH', document.querySelector('.addbar').offsetHeight + 'px');
-    r.setProperty('--headH', document.querySelector('header').offsetHeight + 'px');
+    r.setProperty('--barH', $('.addbar').offsetHeight + 'px');
+    r.setProperty('--headH', ($('header').offsetHeight + $('#progress').offsetHeight) + 'px');
     if (vv) {
       const kb = Math.max(0, Math.round(window.innerHeight - vv.height - vv.offsetTop));
       r.setProperty('--kb', kb + 'px');
@@ -300,13 +586,13 @@
   window.addEventListener('resize', measure);
 
   function reveal(id) {
-    const row = id && document.querySelector(`.row[data-tick="${id}"]`);
-    if (!row) return;
-    row.classList.add('fresh');
+    const el = id && $('#listWrap').querySelector(`[data-tick="${id}"]:not(.got)`);
+    if (!el) { const it = state.items[id]; if (it) toast(`Added ${it.name}`); return; }
+    el.classList.add('fresh');
     requestAnimationFrame(() => {
-      const barTop = (vv ? vv.offsetTop + vv.height : window.innerHeight) - document.querySelector('.addbar').offsetHeight;
-      const visTop = (vv ? vv.offsetTop : 0) + document.querySelector('header').offsetHeight;
-      const r = row.getBoundingClientRect();
+      const barTop = (vv ? vv.offsetTop + vv.height : window.innerHeight) - $('.addbar').offsetHeight;
+      const visTop = (vv ? vv.offsetTop : 0) + $('header').offsetHeight;
+      const r = el.getBoundingClientRect();
       if (r.bottom > barTop - 8) window.scrollBy(0, r.bottom - barTop + 8);
       else if (r.top < visTop) window.scrollBy(0, r.top - visTop - 8);
     });
@@ -326,32 +612,44 @@
   function hideToast() { $('#toast').classList.remove('show'); }
 
   // ---------- main interactions ----------
+  function doTick(el, id) {
+    const anim = el.closest('.focus') || el;
+    anim.classList.add('ticking');
+    setTimeout(() => {
+      L.tick(state, id); save();
+      ui.skipped = ui.skipped.filter((x) => x !== id); saveUI();
+      render();
+      const it = state.items[id];
+      toast(`${it.name} ✓`, 'Undo', () => { L.untick(state, id); save(); render(); });
+    }, 180);
+  }
+
   $('#main').addEventListener('click', (e) => {
     const edit = e.target.closest('[data-edit]');
     if (edit) { openEdit(edit.dataset.edit); return; }
-    const row = e.target.closest('[data-tick]');
-    if (row) {
-      const id = row.dataset.tick;
-      row.classList.add('ticking');
-      setTimeout(() => {
-        L.tick(state, id); save(); render();
-        const it = state.items[id];
-        toast(`${it.name} ✓`, 'Undo', () => { L.untick(state, id); save(); render(); });
-      }, 180);
+    const fin = e.target.closest('[data-finish]');
+    if (fin) {
+      const n = L.listView(state).cart.length;
+      const snapshot = JSON.stringify(state), uiSnap = JSON.stringify(ui);
+      endTrip(); render();
+      toast(`Cleared ${n} item${n === 1 ? '' : 's'}`, 'Undo', () => { state = JSON.parse(snapshot); ui = JSON.parse(uiSnap); save(); saveUI(); render(); });
       return;
     }
+    const skip = e.target.closest('[data-skip]');
+    if (skip) { ui.skipped = ui.skipped.filter((x) => x !== skip.dataset.skip).concat(skip.dataset.skip); saveUI(); render(); return; }
+    const t = e.target.closest('[data-tick]');
+    if (t) { doTick(t, t.dataset.tick); return; }
     const un = e.target.closest('[data-untick]');
     if (un) { L.untick(state, un.dataset.untick); save(); render(); return; }
     const re = e.target.closest('[data-readd]');
     if (re) { const it = state.items[re.dataset.readd]; L.addItem(state, it.name, window.ICON_INDEX); save(); render(); reveal(it.id); return; }
-    if (e.target.closest('#finishBtn')) {
-      const n = L.listView(state).cart.length;
-      const snapshot = JSON.stringify(state);
-      L.finishTrip(state); save(); render();
-      toast(`Cleared ${n} item${n === 1 ? '' : 's'}`, 'Undo', () => { state = JSON.parse(snapshot); save(); render(); });
-      return;
-    }
-    if (e.target.closest('#allAgainBtn')) { showAllAgain = !showAllAgain; render(); }
+    if (e.target.closest('[data-allagain]')) { showAllAgain = !showAllAgain; render(); }
+  });
+
+  $('#shopBtn').addEventListener('click', () => {
+    ui.shopping = !ui.shopping;
+    if (!ui.shopping) ui.skipped = [];
+    saveUI(); render(); window.scrollTo(0, 0);
   });
 
   // ---------- adding ----------
@@ -372,7 +670,7 @@
   });
   input.addEventListener('input', renderSuggest);
   // While typing: hide cart + "Add again" so the list sits right on the box
-  input.addEventListener('focus', () => { document.body.classList.add('adding'); measure(); setTimeout(() => { measure(); scrollToBottom(); }, 350); });
+  input.addEventListener('focus', () => { document.body.classList.add('adding'); measure(); setTimeout(() => { measure(); if (!ui.shopping) scrollToBottom(); }, 350); });
   input.addEventListener('blur', () => { setTimeout(() => { if (document.activeElement !== input) { document.body.classList.remove('adding'); measure(); } }, 150); });
 
   function renderSuggest() {
@@ -437,9 +735,9 @@
     let icon = it.icon;
     openSheet(`
       <h3>Edit item</h3>
-      <label>Name</label><input type="text" id="eName" value="${esc(it.name)}">
-      <label>Note</label><input type="text" id="eNote" value="${esc(it.note || '')}" placeholder="e.g. 2×, the big one, organic">
-      <label>Drawing</label><input type="text" id="eIconSearch" placeholder="Search drawings…">
+      <label for="eName">Name</label><input type="text" id="eName" value="${esc(it.name)}">
+      <label for="eNote">Note</label><input type="text" id="eNote" value="${esc(it.note || '')}" placeholder="e.g. 2×, the big one, organic">
+      <label for="eIconSearch">Drawing</label><input type="text" id="eIconSearch" placeholder="Search drawings…">
       <div class="iconpick" id="ePick">${iconGrid(icon)}</div>
       <div class="btns">
         <button class="btn primary" id="eSave">Save</button>
@@ -475,18 +773,32 @@
   }
 
   // ---------- menu ----------
+  function lookButtons() {
+    return Object.entries(LOOKS).map(([k, l]) => `
+      <button class="lookbtn ${ui.look === k ? 'on' : ''}" data-look="${k}" style="background:${l.card};color:${l.ink}" aria-pressed="${ui.look === k}">
+        <span class="sw">${l.sw.map((c) => `<i style="background:${c}"></i>`).join('')}</span>
+        <b style="font-family:${l.font}">${l.name}</b>
+        <small>${l.desc}</small>
+      </button>`).join('');
+  }
   $('#menuBtn').addEventListener('click', () => {
     openSheet(`
       <div class="menu">
-        <h3>Aisle</h3>
-        <div class="btns" style="margin-top:0">
+        <h3>Look</h3>
+        <div class="looks" id="mLooks">${lookButtons()}</div>
+        <div class="btns">
           <button class="btn" id="mOrder">Store order — view & adjust</button>
           <button class="btn" id="mExport">Back up list (export)</button>
           <button class="btn" id="mImport">Restore from backup</button>
         </div>
-        <p class="small">Whatever order you tick things off in is the order they show up next time. Undo a mis-tap with the Undo button and it's as if it never happened. After 3 hours without ticking anything, the trip ends: ticked items leave the cart, and anything you didn't get stays on the list.</p>
-        <p class="small">Everything stays on this phone. Drawings: <a href="https://openmoji.org" target="_blank" rel="noopener">OpenMoji</a>, licensed <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener">CC BY-SA 4.0</a>.</p>
+        <p class="small">Whatever order you tick things off in is the order they show up next time. Undo a mis-tap with the Undo button and it's as if it never happened. After 3 hours without ticking anything, the trip ends: ticked items leave the cart, and anything you didn't get stays on the list. Tap <b>Shop</b> in the shop for one big item at a time.</p>
+        <p class="small">Everything stays on this phone. Drawings: <a href="https://openmoji.org" target="_blank" rel="noopener">OpenMoji</a>, licensed <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener">CC BY-SA 4.0</a>. Fonts: Nunito, IBM Plex Mono, Space Grotesk, Inter, Fredoka (SIL Open Font License).</p>
       </div>`, (sh) => {
+      sh.querySelector('#mLooks').addEventListener('click', (e) => {
+        const b = e.target.closest('[data-look]'); if (!b) return;
+        ui.look = b.dataset.look; saveUI(); applyLook(); render();
+        sh.querySelector('#mLooks').innerHTML = lookButtons();
+      });
       sh.querySelector('#mOrder').onclick = openOrder;
       sh.querySelector('#mExport').onclick = exportData;
       sh.querySelector('#mImport').onclick = () => $('#importFile').click();
@@ -520,8 +832,8 @@
     const rowsHtml = () => state.order.filter((id) => state.items[id]).map((id, i) => {
       const it = state.items[id];
       return `<div class="orow" data-id="${id}"><span class="n">${i + 1}</span>${pic(it)}<span class="name">${esc(it.name)}</span>
-        <button class="del" data-del="${id}" aria-label="Forget">${SVG.x}</button>
-        <span class="handle">${SVG.handle}</span></div>`;
+        <button class="del" data-del="${id}" aria-label="Forget ${esc(it.name)}">${SVG.x}</button>
+        <span class="handle" aria-hidden="true">${SVG.handle}</span></div>`;
     }).join('');
     openSheet(`<h3>Store order</h3>
       <p class="small" style="margin-top:-6px">This is the walk through your shop, learned from your ticks. Drag ≡ to fix something by hand.</p>
@@ -577,6 +889,7 @@
   }
 
   // ---------- go ----------
+  applyLook();
   checkTripTimeout();
   render();
   document.addEventListener('visibilitychange', () => { if (!document.hidden) { checkTripTimeout(); render(); } });

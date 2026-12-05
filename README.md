@@ -20,5 +20,10 @@ If you change any file, bump `VERSION` in `sw.js` so phones pick up the new vers
 - Undo straight after a mis-tap reverses what the tick taught.
 - 3 hours without a tick ends the trip: ticked items are cleared, unticked items stay on the list.
 
+## Looks and shopping mode
+- Menu → **Look**: Market, Receipt, Route (your shop as a metro line) or Tiles. The choice is remembered on the phone.
+- **Shop** button (top right): one big "Next" item with a Got it button, the rest underneath. "Not here – skip" moves an item to the end for this trip. **Stop** leaves shopping mode.
+
 ## Credits
 Drawings: [OpenMoji](https://openmoji.org), the open-source emoji and icon project. License: [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). `icons.js` contains recoloured, cropped versions of OpenMoji black SVGs.
+Fonts in `fonts/` (Nunito, Inter, Space Grotesk, Fredoka, IBM Plex Mono) are under the SIL Open Font License 1.1, via Fontsource.

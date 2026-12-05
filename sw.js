@@ -1,6 +1,8 @@
 // Offline cache. Bump VERSION whenever any file changes.
-const VERSION = 'aisle-v4';
-const FILES = ['./', 'index.html', 'logic.js', 'icons.js', 'manifest.webmanifest', 'icon-180.png', 'icon-192.png', 'icon-512.png'];
+const VERSION = 'aisle-v5';
+const FILES = ['./', 'index.html', 'logic.js', 'icons.js', 'manifest.webmanifest', 'icon-180.png', 'icon-192.png', 'icon-512.png',
+  'fonts/nunito.woff2', 'fonts/inter.woff2', 'fonts/space-grotesk.woff2', 'fonts/fredoka.woff2',
+  'fonts/plex-mono-500.woff2', 'fonts/plex-mono-600.woff2', 'fonts/plex-mono-700.woff2'];
 self.addEventListener('install', (e) => {
   e.waitUntil(caches.open(VERSION).then((c) => c.addAll(FILES)).then(() => self.skipWaiting()));
 });
