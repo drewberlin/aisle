@@ -263,7 +263,9 @@
   [data-look="receipt"] .focus .got { border-radius: 0; letter-spacing: 2px; }
   .focus .got svg { width: 24px; height: 24px; }
   .focus .skip { margin-top: 6px; padding: 10px 12px; font-size: 15px; font-weight: 700; opacity: .85; text-decoration: underline; text-underline-offset: 3px; }
-  .then-h { font-size: 12px; font-weight: 800; letter-spacing: 2px; text-transform: uppercase; color: var(--muted); margin: 18px 8px 4px; }
+  .then-h { font-size: 12px; font-weight: 800; letter-spacing: 2px; text-transform: uppercase; color: var(--muted); margin: 10px 8px 0; display: flex; align-items: center; min-height: 44px; }
+  .then-h span { flex: 1; }
+  .then-h button { letter-spacing: 0; text-transform: none; font-size: 14px; font-weight: 800; color: var(--text); padding: 10px 4px; text-decoration: underline; text-underline-offset: 3px; }
   .then { display: flex; align-items: center; gap: 14px; min-height: 52px; padding: 0 8px; border-bottom: 1px solid var(--line); color: var(--text); }
   .then .pic, .then .pic svg { width: 32px; height: 32px; }
   .then .pic { opacity: .7; }
@@ -428,7 +430,7 @@
   let state;
   try { state = JSON.parse(localStorage.getItem(KEY)) || L.emptyState(); } catch (e) { state = L.emptyState(); }
   const save = () => { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {} };
-  let ui = { look: 'market', shopping: false, skipped: [] };
+  let ui = { look: 'market', shopping: false, skipped: [], hideThen: false };
   try { ui = Object.assign(ui, JSON.parse(localStorage.getItem(UIKEY)) || {}); } catch (e) {}
   if (!LOOKS[ui.look]) ui.look = 'market';
   const saveUI = () => { try { localStorage.setItem(UIKEY, JSON.stringify(ui)); } catch (e) {} };
@@ -570,7 +572,9 @@
       ${queue.length > 1 ? `<button class="skip" data-skip="${next.id}">Not here – skip</button>` : ''}
     </div>`;
     if (queue.length > 1) {
-      h += `<div class="then-h">Then</div>` + queue.slice(1).map((it) => `
+      const more = queue.length - 1;
+      h += `<div class="then-h"><span>Then${ui.hideThen ? ` · ${more} more` : ''}</span><button data-togglethen="1" aria-expanded="${!ui.hideThen}">${ui.hideThen ? 'Show' : 'Hide'}</button></div>`;
+      if (!ui.hideThen) h += queue.slice(1).map((it) => `
         <div class="then" data-tick="${it.id}" role="button" tabindex="0">${pic(it)}<span class="name">${esc(it.name)}</span>${skipped.has(it.id) ? '<span class="tag">skipped</span>' : ''}</div>`).join('');
     }
     return h;
@@ -641,6 +645,7 @@
       toast(`Cleared ${n} item${n === 1 ? '' : 's'}`, 'Undo', () => { state = JSON.parse(snapshot); ui = JSON.parse(uiSnap); save(); saveUI(); render(); });
       return;
     }
+    if (e.target.closest('[data-togglethen]')) { ui.hideThen = !ui.hideThen; saveUI(); render(); return; }
     const skip = e.target.closest('[data-skip]');
     if (skip) { ui.skipped = ui.skipped.filter((x) => x !== skip.dataset.skip).concat(skip.dataset.skip); saveUI(); render(); return; }
     const t = e.target.closest('[data-tick]');
