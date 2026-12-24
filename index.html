@@ -112,8 +112,17 @@
     padding: 0 14px calc(var(--barH, 80px) + env(safe-area-inset-bottom) + 24px);
   }
   #listWrap { flex: 1; display: flex; flex-direction: column; justify-content: flex-end; }
-  body.adding main { padding-bottom: calc(var(--barH, 80px) + var(--kb, 0px) + 14px); }
   body.adding #cartSec, body.adding #againSec { display: none; }
+  /* While typing: the list becomes a panel pinned right on top of the add box,
+     sized to what's visible above the keyboard, so there's never a gap. */
+  body.adding #listWrap {
+    position: fixed; z-index: 8; left: 0; right: 0;
+    top: var(--vvTop, 0px); bottom: calc(var(--kb, 0px) + var(--barH, 80px));
+    overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch;
+    justify-content: flex-start; background: var(--bg);
+    padding: calc(env(safe-area-inset-top) + 10px) 14px 8px;
+  }
+  body.adding #listWrap > :first-child { margin-top: auto; }
 
   h2.sec {
     font-size: 13px; font-weight: 800; text-transform: uppercase; letter-spacing: 1px;
@@ -510,6 +519,7 @@
     }
     $('#main').innerHTML = h;
     measure();
+    if (document.body.classList.contains('adding')) panelToBottom();
   }
 
   function renderRows(v) {
@@ -590,6 +600,7 @@
       const kb = Math.max(0, Math.round(window.innerHeight - vv.height - vv.offsetTop));
       r.setProperty('--kb', kb + 'px');
       r.setProperty('--vvh', vv.height + 'px');
+      r.setProperty('--vvTop', Math.max(0, Math.round(vv.offsetTop)) + 'px');
     }
   }
   if (vv) { vv.addEventListener('resize', measure); vv.addEventListener('scroll', measure); }
@@ -599,6 +610,17 @@
     const el = id && $('#listWrap').querySelector(`[data-tick="${id}"]:not(.got)`);
     if (!el) { const it = state.items[id]; if (it) toast(`Added ${it.name}`); return; }
     el.classList.add('fresh');
+    const lw = $('#listWrap');
+    if (document.body.classList.contains('adding')) {
+      // scroll inside the pinned panel only
+      requestAnimationFrame(() => {
+        const top = el.getBoundingClientRect().top - lw.getBoundingClientRect().top + lw.scrollTop;
+        const bottom = top + el.offsetHeight;
+        if (bottom > lw.scrollTop + lw.clientHeight - 8) lw.scrollTop = bottom - lw.clientHeight + 8;
+        else if (top < lw.scrollTop + 8) lw.scrollTop = top - 8;
+      });
+      return;
+    }
     requestAnimationFrame(() => {
       const barTop = (vv ? vv.offsetTop + vv.height : window.innerHeight) - $('.addbar').offsetHeight;
       const visTop = (vv ? vv.offsetTop : 0) + $('header').offsetHeight;
@@ -607,7 +629,7 @@
       else if (r.top < visTop) window.scrollBy(0, r.top - visTop - 8);
     });
   }
-  function scrollToBottom() { window.scrollTo(0, document.documentElement.scrollHeight); }
+  function panelToBottom() { const lw = $('#listWrap'); if (lw) lw.scrollTop = lw.scrollHeight; }
 
   // ---------- toast with undo ----------
   let toastTimer;
@@ -681,7 +703,7 @@
   });
   input.addEventListener('input', renderSuggest);
   // While typing: hide cart + "Add again" so the list sits right on the box
-  input.addEventListener('focus', () => { document.body.classList.add('adding'); measure(); setTimeout(() => { measure(); if (!ui.shopping) scrollToBottom(); }, 350); });
+  input.addEventListener('focus', () => { document.body.classList.add('adding'); measure(); panelToBottom(); setTimeout(() => { measure(); panelToBottom(); }, 350); });
   input.addEventListener('blur', () => { setTimeout(() => { if (document.activeElement !== input) { document.body.classList.remove('adding'); measure(); } }, 150); });
 
   function renderSuggest() {
